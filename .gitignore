@@ -2,3 +2,8 @@
 *.swp
 *.un
 credentials.json
+blogs/
+files/
+blogs.json
+.venv/
+__pycache__/
