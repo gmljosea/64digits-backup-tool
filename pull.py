@@ -1,7 +1,8 @@
 """
 Script for downloading a 64digits user's entire blog and file manager.
 
-Write a credentials.json file next to this script with the following contents:
+Run it and it asks for your username and password. Or, to skip the prompt,
+write a credentials.json file next to this script with the following contents:
 
 {
     "username": "your username",
@@ -23,6 +24,7 @@ rename or delete forms the site shows to a logged-in owner.
 """
 import argparse
 import datetime
+import getpass
 import json
 import os
 import re
@@ -155,7 +157,7 @@ class Site:
         pq = pyquery.PyQuery(r.text)
         if pq("#id_password") or not pq('a[href="/logout"]'):
             raise LoginError(
-                "Login failed. Check the username and password in credentials.json."
+                "Login failed. Check your username and password."
             )
 
 
@@ -339,8 +341,13 @@ def main():
     parser.add_argument("--limit", type=int, help="only back up the N newest posts (for testing)")
     args = parser.parse_args()
 
-    with open(args.credentials, encoding="utf-8") as f:
-        creds = json.load(f)
+    if os.path.exists(args.credentials):
+        with open(args.credentials, encoding="utf-8") as f:
+            creds = json.load(f)
+    else:
+        print("No credentials.json found, so asking instead (nothing is saved).")
+        creds = {"username": input("64Digits username: ").strip(),
+                 "password": getpass.getpass("64Digits password: ")}
     try:
         site = Site(creds["username"], creds["password"])
     except LoginError as e:
@@ -353,6 +360,7 @@ def main():
     if not args.skip_files:
         n = backup_filemanager(site, args.output)
         print("Saved %d files" % n)
+    print("Backup written to", os.path.abspath(args.output))
 
 
 if __name__ == "__main__":
